@@ -3,9 +3,15 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { setupSwagger } from "./config/swagger";
+import { errorHandler, notFound } from "./middleware/errorHandler";
 
+// Import routes
+import authRoutes from "./routes/auth";
+import vocabularyRoutes from "./routes/vocabulary";
 
 const app = express();
+
+// Middleware
 app.use(express.json());
 app.use(helmet());
 app.use(cookieParser());
@@ -25,11 +31,25 @@ app.use(cors({
   credentials: true
 }));
 
+// Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/vocabulary", vocabularyRoutes);
+
 app.get("/", (req, res) => {
-  res.send("Server is Running!");
+  res.send("English Vocabulary API Server is Running!");
 });
 
+// Handle favicon requests
+app.get("/favicon.ico", (req, res) => {
+  res.status(204).end();
+});
+
+// Setup Swagger documentation
 setupSwagger(app);
+
+// Error handling middleware
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
 
